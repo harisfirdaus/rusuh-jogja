@@ -58,28 +58,28 @@
     display:flex;
     flex-wrap:wrap;
     align-items:flex-end;
-    gap:16px;
-    margin:20px 0 6px;
+    gap:12px;
+    margin:14px 0 4px;
     font-family:'PT Sans',Arial,sans-serif;
   }
-  .filterbar .fgroup{display:flex;flex-direction:column;gap:4px;}
+  .filterbar .fgroup{display:flex;flex-direction:column;gap:2px;}
   .filterbar label{
     font-weight:700;
-    font-size:11px;
+    font-size:10px;
     text-transform:uppercase;
-    letter-spacing:1.2px;
+    letter-spacing:1px;
     color:var(--biru);
   }
   .filterbar select{
     font-family:'PT Sans',Arial,sans-serif;
     font-weight:700;
-    font-size:13.5px;
+    font-size:13px;
     color:var(--hitam);
     background:var(--putih);
     border:2px solid var(--biru);
     border-radius:3px;
-    padding:6px 10px;
-    min-width:160px;
+    padding:4px 9px;
+    min-width:150px;
     cursor:pointer;
   }
   .filterbar select:focus{outline:2px solid var(--gold);outline-offset:1px;}
@@ -220,6 +220,13 @@
   }
   .sumber a{color:#00599A;text-decoration:underline;}
 
+  /* ===== EMBED (iframe) MODE =====
+     Di dalam iframe: halaman tepat setinggi iframe (tanpa scroll halaman),
+     hanya grid kartu yang di-scroll — meniru perilaku Flourish. */
+  html.embed,html.embed body{height:100%;overflow:hidden;}
+  html.embed .wrap{height:100%;display:flex;flex-direction:column;}
+  html.embed .grid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+
   @media (max-width:600px){
     .wrap{padding:20px 12px 48px;}
     h1{font-size:22px;}
@@ -241,8 +248,20 @@
     .alamat .lbl{font-size:9px;}
     .peran{font-size:11px;line-height:1.5;padding-top:8px;}
     .sumber{font-size:11px;}
+    /* Mode embed di HP: header & filter super-kompak agar sisanya cukup utk kartu */
+    html.embed .wrap{padding:10px 10px 8px;}
+    html.embed .keyword{font-size:11px;letter-spacing:2px;}
+    html.embed h1{font-size:16px;}
+    html.embed .sub{font-size:10.5px;margin-top:3px;}
+    html.embed .rule{margin:8px 0 0;}
+    html.embed .filterbar{gap:8px;margin:8px 0 2px;}
+    html.embed .filterbar label{font-size:9px;letter-spacing:0.8px;}
+    html.embed .filterbar select{padding:3px 8px;}
+    html.embed .grid{margin-top:8px;padding-top:10px;gap:8px;}
+    html.embed .sumber{margin-top:8px;padding-top:5px;font-size:9.5px;}
   }
 </style>
+<script>try{if(window.self!==window.top){document.documentElement.classList.add('embed');}}catch(e){}</script>
 </head>
 <body>
 <div class="wrap">
@@ -269,14 +288,6 @@
         <option value="Semua">Semua</option>
         <option value="Mahasiswa">Mahasiswa</option>
         <option value="Juru Parkir">Juru Parkir</option>
-      </select>
-    </div>
-    <div class="fgroup">
-      <label for="fStatus">Status</label>
-      <select id="fStatus">
-        <option value="Semua">Semua</option>
-        <option value="Ditahan">Ditahan</option>
-        <option value="DPO">DPO</option>
       </select>
     </div>
     <button class="reset" id="btnReset" type="button">Reset filter</button>
@@ -456,7 +467,6 @@
 <script>
   var fGender = document.getElementById('fGender');
   var fKerja  = document.getElementById('fKerja');
-  var fStatus = document.getElementById('fStatus');
   var btnReset = document.getElementById('btnReset');
   var countEl  = document.getElementById('count');
   var emptyEl  = document.getElementById('empty');
@@ -466,28 +476,23 @@
   function applyFilter(){
     var g = fGender.value;
     var k = fKerja.value;
-    var s = fStatus.value;
     var n = 0;
     cards.forEach(function(c){
-      var status = c.classList.contains('dpo') ? 'DPO' : 'Ditahan';
       var show = (g === 'Semua' || c.dataset.jk === g) &&
-                 (k === 'Semua' || c.dataset.kerja === k) &&
-                 (s === 'Semua' || status === s);
+                 (k === 'Semua' || c.dataset.kerja === k);
       c.style.display = show ? '' : 'none';
       if (show) n++;
     });
     countEl.textContent = 'Menampilkan ' + n + ' dari ' + TOTAL + ' profil';
     emptyEl.style.display = n ? 'none' : 'block';
-    btnReset.classList.toggle('show', g !== 'Semua' || k !== 'Semua' || s !== 'Semua');
+    btnReset.classList.toggle('show', g !== 'Semua' || k !== 'Semua');
   }
 
   fGender.addEventListener('change', applyFilter);
   fKerja.addEventListener('change', applyFilter);
-  fStatus.addEventListener('change', applyFilter);
   btnReset.addEventListener('click', function(){
     fGender.value = 'Semua';
     fKerja.value = 'Semua';
-    fStatus.value = 'Semua';
     applyFilter();
   });
 
